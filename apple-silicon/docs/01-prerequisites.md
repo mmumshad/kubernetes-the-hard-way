@@ -40,7 +40,7 @@ In NAT configuration, the network on which the VMs run is isolated from your bro
 
 The network used by the VMs is chosen by Multipass.
 
-It is *recommended* that you leave the pod and service networks as the defaults. If you change them then you will also need to edit the Weave networking manifests to accommodate your change.
+It is *recommended* that you leave the pod and service networks as the defaults. If you change them then you will also need to edit the Calico settings in [Provisioning Pod Network](../../docs/13-configure-pod-networking.md) to accommodate your change.
 
 If you do decide to change any of these, please treat as personal preference and do not raise a pull request.
 

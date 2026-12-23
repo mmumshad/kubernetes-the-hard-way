@@ -413,7 +413,7 @@ done
 
 At `controlplane02` node run the following, selecting option 1
 
-[//]: # (commandssh controlplane02 './cert_verify.sh 1')
+[//]: # (command:ssh controlplane02 './cert_verify.sh 1')
 
 ```
 ./cert_verify.sh

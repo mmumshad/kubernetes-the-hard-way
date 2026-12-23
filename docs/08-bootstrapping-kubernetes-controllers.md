@@ -250,10 +250,10 @@ It will give you a deprecation warning here, but that's ok.
 
 ```
 Warning: v1 ComponentStatus is deprecated in v1.19+
-NAME                 STATUS    MESSAGE              ERROR
+NAME                 STATUS    MESSAGE   ERROR
 controller-manager   Healthy   ok
 scheduler            Healthy   ok
-etcd-0               Healthy   {"health": "true"}
+etcd-0               Healthy   ok
 ```
 
 > Remember to run the above commands on each controller node: `controlplane01`, and `controlplane02`.

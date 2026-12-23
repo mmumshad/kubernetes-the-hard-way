@@ -1,6 +1,6 @@
 # Vagrant
 
-This directory contains the configuration for the virtual machines we will use for the installation.
+This directory contains the configuration for the virtual machines we will use for the installation. The virtual machines run Ubuntu 24.04 LTS, using the [bento/ubuntu-24.04](https://portal.cloud.hashicorp.com/vagrant/discover/bento/ubuntu-24.04) box.
 
 A few prerequisites are handled by the VM provisioning steps.
 
@@ -8,6 +8,7 @@ A few prerequisites are handled by the VM provisioning steps.
 
 1. Install the `br_netfilter` kernel module that permits kube-proxy to manipulate IP tables rules.
 1. Add the two tunables `net.bridge.bridge-nf-call-iptables=1` and `net.ipv4.ip_forward=1` also required for successful pod networking.
+1. Disable swap, as kubelet will not start if swap is enabled.
 
 ## DNS settings
 

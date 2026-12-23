@@ -178,7 +178,7 @@ done
 
 At `controlplane01` and `controlplane02` nodes, run the following, selecting option 2
 
-[//]: # (command./cert_verify.sh 2)
+[//]: # (command:./cert_verify.sh 2)
 [//]: # (command:ssh controlplane02 './cert_verify.sh 2')
 
 ```

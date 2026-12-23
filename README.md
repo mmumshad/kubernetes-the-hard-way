@@ -2,8 +2,8 @@
 
 |Status||
 |-|-|
-| Last Updated | March 2024 |
-| Last Tested | November 2025 |
+| Last Updated | December 2026 |
+| Last Tested | December 2026 |
 
 This tutorial walks you through setting up Kubernetes the hard way on a local machine using a hypervisor.
 This guide is not for people looking for a fully automated command to bring up a Kubernetes cluster.
@@ -32,10 +32,11 @@ The target audience for this tutorial is someone planning to support a productio
 
 Kubernetes The Hard Way guides you through bootstrapping a highly available Kubernetes cluster with end-to-end encryption between components and RBAC authentication.
 
+* [Ubuntu](https://ubuntu.com/) 24.04 LTS on VirtualBox
 * [Kubernetes](https://github.com/kubernetes/kubernetes) Latest version
 * [Container Runtime](https://github.com/containerd/containerd) Latest version
-* [Weave Networking](https://www.weave.works/docs/net/latest/kubernetes/kube-addon/)
-* [etcd](https://github.com/coreos/etcd) v3.5.9
+* [Calico Networking](https://docs.tigera.io/calico/latest/about/) v3.33.1
+* [etcd](https://github.com/etcd-io/etcd) The version recommended by the Kubernetes release
 * [CoreDNS](https://github.com/coredns/coredns) v1.9.4
 
 ### Node configuration

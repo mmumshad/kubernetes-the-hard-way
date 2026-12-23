@@ -17,8 +17,8 @@ echo "PRIMARY_IP=${PRIMARY_IP}" >> /etc/environment
 # Export architecture as environment variable to download correct versions of software
 echo "ARCH=amd64"  | sudo tee -a /etc/environment > /dev/null
 
-# remove ubuntu-jammy entry
-sed -e '/^.*ubuntu-jammy.*/d' -i /etc/hosts
+# remove the box image's own hostname entry
+sed -e '/^127\.0\.1\.1.*/d' -i /etc/hosts
 sed -e "/^.*$2.*/d" -i /etc/hosts
 
 # Update /etc/hosts about other hosts

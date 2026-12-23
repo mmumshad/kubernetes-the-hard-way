@@ -4,6 +4,8 @@ Begin here if your machine is Windows or Intel Mac. For these machines, we use V
 
 This should also work with Linux (as the host operating system, not running in a VM), but it not so far tested.
 
+The virtual machines run Ubuntu 24.04 LTS, using the [bento/ubuntu-24.04](https://portal.cloud.hashicorp.com/vagrant/discover/bento/ubuntu-24.04) box.
+
 ## Prerequisites
 
 
@@ -38,6 +40,8 @@ Download and install [Vagrant](https://www.vagrantup.com/) on your platform.
 
 This tutorial assumes that you have also installed Vagrant.
 
+This lab was last tested with VirtualBox 7.2.22 and Vagrant 2.4.9 on Windows 10, though newer versions should be ok.
+
 
 ### Lab Defaults
 
@@ -58,7 +62,7 @@ To change this, edit the [Vagrantfile](../../vagrant/Vagrantfile) in your cloned
 
 Note that you do not need to edit any of the other scripts to make the above change. It is all managed by shell variable computations based on the assigned VM  IP  addresses and the values in the hosts file (also computed).
 
-It is *recommended* that you leave the pod and service networks with the following defaults. If you change them then you will also need to edit one or both of the CoreDNS and Weave networking manifests to accommodate your change.
+It is *recommended* that you leave the pod and service networks with the following defaults. If you change them then you will also need to edit the CoreDNS manifest, and the Calico settings in [Provisioning Pod Network](../../docs/13-configure-pod-networking.md) to accommodate your change.
 
 #### Pod Network
 

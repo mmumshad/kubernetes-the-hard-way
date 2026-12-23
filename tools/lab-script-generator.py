@@ -15,7 +15,6 @@
 import re
 import os
 import glob
-import codecs
 import argparse
 from enum import Enum
 from sys import exit
@@ -39,6 +38,7 @@ if not os.path.isdir(qs_path):
 newline = chr(10)       # In case running on Windows (plus writing files as binary to not convert to \r\n)
 file_number_rx = re.compile(r'^(?P<number>\d+)')
 comment_rx = re.compile(r'^\[//\]:\s\#\s\((?P<token>\w+):(?P<value>.*)\)\s*$')
+any_comment_rx = re.compile(r'^\[//\]:\s\#')
 choice_rx = re.compile(r'^\s*-+\s+OR\s+-+')
 ssh_copy_id_rx = re.compile(r'(?P<indent>\s*)ssh-copy-id.*@(?P<host>\w+)')
 script_begin_rx = re.compile(r'^(?P<indent>\s*)```bash')
@@ -84,7 +84,7 @@ for doc in sorted(glob.glob(os.path.join(docs_path, '*.md'))):
         "##################################################",
         ""
     ])
-    with codecs.open(doc, "r", encoding='utf-8') as f:
+    with open(doc, "r", encoding='utf-8') as f:
         for line in f.readlines():
             line = line.rstrip()
             if state == State.NONE:
@@ -131,6 +131,8 @@ for doc in sorted(glob.glob(os.path.join(docs_path, '*.md'))):
                             '#######################################################################',
                             newline
                         ])
+                elif any_comment_rx.match(line):
+                    print(f'WARNING: {os.path.basename(doc)}: malformed directive ignored: {line}')
                 elif script_begin_rx.match(line):
                     m = script_begin_rx.match(line)
                     indent = len(m['indent'])

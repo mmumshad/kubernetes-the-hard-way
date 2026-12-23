@@ -13,15 +13,15 @@ Generate SSH key pair on `controlplane01` node:
 [//]: # (host:controlplane01)
 
 ```bash
-ssh-keygen
+ssh-keygen -t ed25519 -N "" -f ~/.ssh/id_ed25519
 ```
 
-Leave all settings to default by pressing `ENTER` at any prompt.
+This creates an `ed25519` key pair, which is the default key type in current versions of OpenSSH. The `-N ""` (empty passphrase) and `-f` (file name) options mean that you are not asked any questions.
 
 Add this key to the local `authorized_keys` (`controlplane01`) as in some commands we `scp` to ourself.
 
 ```bash
-cat ~/.ssh/id_rsa.pub >> ~/.ssh/authorized_keys
+cat ~/.ssh/id_ed25519.pub >> ~/.ssh/authorized_keys
 ```
 
 Copy the key to the other hosts. You will be asked to enter a password for each of the `ssh-copy-id` commands. The password is:

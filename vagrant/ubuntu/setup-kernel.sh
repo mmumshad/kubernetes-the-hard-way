@@ -25,3 +25,8 @@ EOF
 
 sysctl --system
 
+# Disable swap, as kubelet will not start with swap enabled
+swapoff -a
+sed -i '/\sswap\s/ s/^/#/' /etc/fstab
+rm -f /swap.img
+

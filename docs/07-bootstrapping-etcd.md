@@ -16,15 +16,30 @@ The commands in this lab must be run on each controller instance: `controlplane0
 
 ### Download and Install the etcd Binaries
 
-Download the official etcd release binaries from the [etcd](https://github.com/etcd-io/etcd) GitHub project:
+Each Kubernetes release is tested against a specific version of etcd, which is recorded in the Kubernetes source code in [build/dependencies.yaml](https://github.com/kubernetes/kubernetes/blob/master/build/dependencies.yaml). It is also the version that `kubeadm` would deploy. We will use that version rather than simply the latest etcd.
 
 [//]: # (host:controlplane01-controlplane02)
 
+First, determine the latest version of Kubernetes, which is what we will be installing in the next lab:
 
 ```bash
-ETCD_VERSION="v3.5.9"
+KUBE_VERSION=$(curl -L -s https://dl.k8s.io/release/stable.txt)
+```
+
+Now look up the etcd version that this Kubernetes release recommends:
+
+```bash
+ETCD_VERSION=v$(curl -L -s https://raw.githubusercontent.com/kubernetes/kubernetes/${KUBE_VERSION}/build/dependencies.yaml \
+  | grep -A1 'name: "etcd"' | awk '/version:/ { print $2 }')
+
+echo "Kubernetes ${KUBE_VERSION} recommends etcd ${ETCD_VERSION}"
+```
+
+Download the official etcd release binaries from the [etcd](https://github.com/etcd-io/etcd) GitHub project:
+
+```bash
 wget -q --show-progress --https-only --timestamping \
-  "https://github.com/coreos/etcd/releases/download/${ETCD_VERSION}/etcd-${ETCD_VERSION}-linux-${ARCH}.tar.gz"
+  "https://github.com/etcd-io/etcd/releases/download/${ETCD_VERSION}/etcd-${ETCD_VERSION}-linux-${ARCH}.tar.gz"
 ```
 
 Extract and install the `etcd` server and the `etcdctl` command line utility:
@@ -123,7 +138,7 @@ List the etcd cluster members.
 After running the above commands on both controlplane nodes, run the following on either or both of `controlplane01` and `controlplane02`
 
 ```bash
-sudo ETCDCTL_API=3 etcdctl member list \
+sudo etcdctl member list \
   --endpoints=https://127.0.0.1:2379 \
   --cacert=/etc/etcd/ca.crt \
   --cert=/etc/etcd/etcd-server.crt \
@@ -133,8 +148,8 @@ sudo ETCDCTL_API=3 etcdctl member list \
 Output will be similar to this
 
 ```
-45bf9ccad8d8900a, started, controlplane02, https://192.168.56.12:2380, https://192.168.56.12:2379
-54a5796a6803f252, started, controlplane01, https://192.168.56.11:2380, https://192.168.56.11:2379
+1761bef04e125165, started, controlplane01, https://192.168.56.11:2380, https://192.168.56.11:2379, false
+d60f170a453bcaf4, started, controlplane02, https://192.168.56.12:2380, https://192.168.56.12:2379, false
 ```
 
 Reference: https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/#starting-etcd-clusters
