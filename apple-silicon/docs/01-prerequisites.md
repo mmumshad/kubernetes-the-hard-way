@@ -32,7 +32,7 @@ Clone this repo down to your Mac. Open your Mac's terminal application. All comm
 
 ## Virtual Machine Network
 
-Due to how the virtualization works, the networking for each VM requires two network adapters; one used by Multipass and one used by everything else. Kubernetes components may by default bind to the Multipass adapter, which is *not* what we want, therefore we have pre-set an environment variable `PRIMARY_IP` on all VMs which is the IP address that Kubernetes components should be using. In the coming labs you will see this environment variable being used to ensure Kubernetes components bind to the correct network interface.
+Each VM has a single network adapter, which is used both for Internet access and for communication between the VMs. We have pre-set an environment variable `PRIMARY_IP` on all VMs which is the IP address of this adapter, and is the address that Kubernetes components should be using. In the coming labs you will see this environment variable being used to ensure Kubernetes components bind to the correct IP address.
 
 `PRIMARY_IP` is defined as the IP address of the network interface on the node that is connected to the network having the default gateway, and is the interface that a node will use to talk to the other nodes.
 
