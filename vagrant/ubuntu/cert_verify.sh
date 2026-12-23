@@ -119,12 +119,12 @@ check_cert_and_key()
                     then
                         printf "${SUCCESS}${name} cert and key are correct\n${NC}"
                     else
-                        printf "${FAILED}Exiting...Found mismtach in the ${name} certificate and keys, More details: https://github.com/mmumshad/kubernetes-the-hard-way/blob/master/docs/04-certificate-authority.md#certificate-authority\n${NC}"
+                        printf "${FAILED}Exiting...Found mismatch in the ${name} certificate and keys, More details: https://github.com/mmumshad/kubernetes-the-hard-way/blob/master/docs/04-certificate-authority.md#certificate-authority\n${NC}"
                         exit 1
                 fi
             else
                 printf "${FAILED}${cert} / ${key} is missing. More details: https://github.com/mmumshad/kubernetes-the-hard-way/blob/master/docs/04-certificate-authority.md#certificate-authority\n"
-                echo "These should be in /var/lib/kubernetes/pki (most certs), /etc/etcd (eccd server certs) or /var/lib/kubelet (kubelet certs)${NC}"
+                echo "These should be in /var/lib/kubernetes/pki (most certs), /etc/etcd (etcd server certs) or /var/lib/kubelet (kubelet certs)${NC}"
                 exit 1
     fi
 }
@@ -153,7 +153,7 @@ check_cert_only()
                     then
                         printf "${SUCCESS}${name} cert is correct\n${NC}"
                     else
-                        printf "${FAILED}Exiting...Found mismtach in the ${name} certificate, More details: https://github.com/mmumshad/kubernetes-the-hard-way/blob/master/docs/04-certificate-authority.md#certificate-authority\n${NC}"
+                        printf "${FAILED}Exiting...Found mismatch in the ${name} certificate, More details: https://github.com/mmumshad/kubernetes-the-hard-way/blob/master/docs/04-certificate-authority.md#certificate-authority\n${NC}"
                         exit 1
                 fi
             else
@@ -180,14 +180,14 @@ check_cert_adminkubeconfig()
                 printf "${NC}admin kubeconfig file found, verifying the authenticity\n"
                 ADMINKUBECONFIG_SUBJECT=$(cat $ADMINKUBECONFIG | grep "client-certificate-data:" | awk '{print $2}' | base64 --decode | sudo openssl x509 -text | grep "Subject: CN" | tr -d " ")
                 ADMINKUBECONFIG_ISSUER=$(cat $ADMINKUBECONFIG | grep "client-certificate-data:" | awk '{print $2}' | base64 --decode | sudo openssl x509 -text | grep "Issuer: CN" | tr -d " ")
-                ADMINKUBECONFIG_CERT_MD5=$(cat $ADMINKUBECONFIG | grep "client-certificate-data:" | awk '{print $2}' | base64 --decode | sudo openssl x509 -noout | openssl md5 | awk '{print $2}')
-                ADMINKUBECONFIG_KEY_MD5=$(cat $ADMINKUBECONFIG | grep "client-key-data" | awk '{print $2}' | base64 --decode | openssl rsa -noout | openssl md5 | awk '{print $2}')
+                ADMINKUBECONFIG_CERT_MD5=$(cat $ADMINKUBECONFIG | grep "client-certificate-data:" | awk '{print $2}' | base64 --decode | sudo openssl x509 -noout -modulus | openssl md5 | awk '{print $2}')
+                ADMINKUBECONFIG_KEY_MD5=$(cat $ADMINKUBECONFIG | grep "client-key-data" | awk '{print $2}' | base64 --decode | openssl rsa -noout -modulus | openssl md5 | awk '{print $2}')
                 ADMINKUBECONFIG_SERVER=$(cat $ADMINKUBECONFIG | grep "server:"| awk '{print $2}')
                 if [ $ADMINKUBECONFIG_SUBJECT == "Subject:CN=admin,O=system:masters" ] && [ $ADMINKUBECONFIG_ISSUER == "Issuer:CN=KUBERNETES-CA,O=Kubernetes" ] && [ $ADMINKUBECONFIG_CERT_MD5 == $ADMINKUBECONFIG_KEY_MD5 ] && [ $ADMINKUBECONFIG_SERVER == "https://127.0.0.1:6443" ]
                     then
                         printf "${SUCCESS}admin kubeconfig cert and key are correct\n"
                     else
-                        printf "${FAILED}Exiting...Found mismtach in the admin kubeconfig certificate and keys, More details: https://github.com/mmumshad/kubernetes-the-hard-way/blob/master/docs/05-kubernetes-configuration-files.md#the-admin-kubernetes-configuration-file\n"
+                        printf "${FAILED}Exiting...Found mismatch in the admin kubeconfig certificate and keys, More details: https://github.com/mmumshad/kubernetes-the-hard-way/blob/master/docs/05-kubernetes-configuration-files.md#the-admin-kubernetes-configuration-file\n"
                         exit 1
                 fi
             else
@@ -202,7 +202,7 @@ get_kubeconfig_cert_path()
     local kubeconfig=$1
     local cert_field=$2
 
-    sudo cat $kubeconfig | grep cert_field | awk '{print $2}'
+    sudo cat $kubeconfig | grep "${cert_field}:" | awk '{print $2}'
 }
 
 check_kubeconfig()
@@ -219,27 +219,27 @@ check_kubeconfig()
     key=$(get_kubeconfig_cert_path $kubeconfig "client-key")
     server=$(sudo cat $kubeconfig | grep server | awk '{print $2}')
 
-    if [ -f "$ca"]
+    if sudo test -f "$ca"
     then
         printf "${SUCCESS}Path to CA certificate is correct${NC}\n"
     else
-        printf "${FAIL}CA certificate not found at ${ca}${NC}\n"
+        printf "${FAILED}CA certificate not found at ${ca}${NC}\n"
         exit 1
     fi
 
-    if [ -f "$cert"]
+    if sudo test -f "$cert"
     then
         printf "${SUCCESS}Path to client certificate is correct${NC}\n"
     else
-        printf "${FAIL}Client certificate not found at ${cert}${NC}\n"
+        printf "${FAILED}Client certificate not found at ${cert}${NC}\n"
         exit 1
     fi
 
-    if [ -f "$key"]
+    if sudo test -f "$key"
     then
         printf "${SUCCESS}Path to client key is correct${NC}\n"
     else
-        printf "${FAIL}Client key not found at ${key}${NC}\n"
+        printf "${FAILED}Client key not found at ${key}${NC}\n"
         exit 1
     fi
 
@@ -247,7 +247,7 @@ check_kubeconfig()
     then
         printf "${SUCCESS}Server URL is correct${NC}\n"
     else
-        printf "${FAIL}Server URL ${server} is incorrect${NC}\n"
+        printf "${FAILED}Server URL ${server} is incorrect${NC}\n"
         exit 1
     fi
 }
@@ -261,7 +261,7 @@ check_kubeconfig_exists() {
     then
         printf "${SUCCESS}${kubeconfig} found${NC}\n"
     else
-        printf "${FAIL}${kubeconfig} not found!${NC}\n"
+        printf "${FAILED}${kubeconfig} not found!${NC}\n"
         exit 1
     fi
 }
@@ -301,7 +301,7 @@ check_systemd_etcd()
                     then
                         printf "${SUCCESS}ETCD certificate, ca and key files are correct under systemd service\n${NC}"
                     else
-                        printf "${FAILED}Exiting...Found mismtach in the ETCD certificate, ca and keys. More details: https://github.com/mmumshad/kubernetes-the-hard-way/blob/master/docs/07-bootstrapping-etcd.md#configure-the-etcd-server\n${NC}"
+                        printf "${FAILED}Exiting...Found mismatch in the ETCD certificate, ca and keys. More details: https://github.com/mmumshad/kubernetes-the-hard-way/blob/master/docs/07-bootstrapping-etcd.md#configure-the-etcd-server\n${NC}"
                         exit 1
                 fi
 
@@ -310,7 +310,7 @@ check_systemd_etcd()
                     then
                         printf "${SUCCESS}ETCD initial-advertise-peer-urls, listen-peer-urls, listen-client-urls, advertise-client-urls are correct\n${NC}"
                     else
-                        printf "${FAILED}Exiting...Found mismtach in the ETCD initial-advertise-peer-urls / listen-peer-urls / listen-client-urls / advertise-client-urls. More details: https://github.com/mmumshad/kubernetes-the-hard-way/blob/master/docs/07-bootstrapping-etcd.md#configure-the-etcd-server\n${NC}"
+                        printf "${FAILED}Exiting...Found mismatch in the ETCD initial-advertise-peer-urls / listen-peer-urls / listen-client-urls / advertise-client-urls. More details: https://github.com/mmumshad/kubernetes-the-hard-way/blob/master/docs/07-bootstrapping-etcd.md#configure-the-etcd-server\n${NC}"
                         exit 1
                 fi
 
@@ -356,7 +356,7 @@ check_systemd_api()
                     then
                         printf "${SUCCESS}kube-apiserver advertise-address/ client-ca-file/ etcd-cafile/ etcd-certfile/ etcd-keyfile/ kubelet-certificate-authority/ kubelet-client-certificate/ kubelet-client-key/ service-account-key-file/ tls-cert-file/ tls-private-key-file are correct\n${NC}"
                     else
-                        printf "${FAILED}Exiting...Found mismtach in the kube-apiserver systemd file, check advertise-address/ client-ca-file/ etcd-cafile/ etcd-certfile/ etcd-keyfile/ kubelet-certificate-authority/ kubelet-client-certificate/ kubelet-client-key/ service-account-key-file/ tls-cert-file/ tls-private-key-file. More details: https://github.com/mmumshad/kubernetes-the-hard-way/blob/master/docs/08-bootstrapping-kubernetes-controllers.md#configure-the-kubernetes-api-server\n${NC}"
+                        printf "${FAILED}Exiting...Found mismatch in the kube-apiserver systemd file, check advertise-address/ client-ca-file/ etcd-cafile/ etcd-certfile/ etcd-keyfile/ kubelet-certificate-authority/ kubelet-client-certificate/ kubelet-client-key/ service-account-key-file/ tls-cert-file/ tls-private-key-file. More details: https://github.com/mmumshad/kubernetes-the-hard-way/blob/master/docs/08-bootstrapping-kubernetes-controllers.md#configure-the-kubernetes-api-server\n${NC}"
                         exit 1
                 fi
             else
@@ -391,7 +391,7 @@ check_systemd_kcm()
                     then
                         printf "${SUCCESS}kube-controller-manager cluster-signing-cert-file, cluster-signing-key-file, kubeconfig, root-ca-file, service-account-private-key-file  are correct\n${NC}"
                     else
-                        printf "${FAILED}Exiting...Found mismtach in the kube-controller-manager cluster-signing-cert-file, cluster-signing-key-file, kubeconfig, root-ca-file, service-account-private-key-file. More details: https://github.com/mmumshad/kubernetes-the-hard-way/blob/master/docs/08-bootstrapping-kubernetes-controllers.md#configure-the-kubernetes-controller-manager\n${NC}"
+                        printf "${FAILED}Exiting...Found mismatch in the kube-controller-manager cluster-signing-cert-file, cluster-signing-key-file, kubeconfig, root-ca-file, service-account-private-key-file. More details: https://github.com/mmumshad/kubernetes-the-hard-way/blob/master/docs/08-bootstrapping-kubernetes-controllers.md#configure-the-kubernetes-controller-manager\n${NC}"
                         exit 1
                 fi
             else
@@ -420,7 +420,7 @@ check_systemd_ks()
                     then
                         printf "${SUCCESS}kube-scheduler --kubeconfig is correct\n${NC}"
                     else
-                        printf "${FAILED}Exiting...Found mismtach in the kube-scheduler --kubeconfig. More details: https://github.com/mmumshad/kubernetes-the-hard-way/blob/master/docs/08-bootstrapping-kubernetes-controllers.md#configure-the-kubernetes-scheduler\n${NC}"
+                        printf "${FAILED}Exiting...Found mismatch in the kube-scheduler --kubeconfig. More details: https://github.com/mmumshad/kubernetes-the-hard-way/blob/master/docs/08-bootstrapping-kubernetes-controllers.md#configure-the-kubernetes-scheduler\n${NC}"
                         exit 1
                 fi
             else
@@ -572,7 +572,7 @@ case $choice in
 
 
   *)
-    printf "${FAILED}Exiting.... Please select the valid option either 1 or 2\n${NC}"
+    printf "${FAILED}Exiting.... Please select a valid option from 1 to 5\n${NC}"
     exit 1
     ;;
 esac
