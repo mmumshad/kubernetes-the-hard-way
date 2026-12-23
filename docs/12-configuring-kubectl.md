@@ -44,21 +44,16 @@ Reference doc for kubectl config [here](https://kubernetes.io/docs/tasks/access-
 
 ## Verification
 
-Check the health of the remote Kubernetes cluster:
+Check that `kubectl` can reach the cluster through the load balancer, by asking the API server whether it is ready. As we saw in [Bootstrapping the Kubernetes Control Plane](./08-bootstrapping-kubernetes-controllers.md#verification), this includes the API server's connection to etcd.
+
+```bash
+kubectl get --raw='/readyz'; echo
+```
+
+> output
 
 ```
-kubectl get componentstatuses
-```
-
-Output will be similar to this. It may or may not list both etcd instances, however this is OK if you verified correct installation of etcd in lab 7.
-
-```
-Warning: v1 ComponentStatus is deprecated in v1.19+
-NAME                 STATUS    MESSAGE             ERROR
-controller-manager   Healthy   ok
-scheduler            Healthy   ok
-etcd-1               Healthy   {"health":"true"}
-etcd-0               Healthy   {"health":"true"}
+ok
 ```
 
 List the nodes in the remote Kubernetes cluster:
@@ -71,8 +66,8 @@ kubectl get nodes
 
 ```
 NAME       STATUS      ROLES    AGE    VERSION
-node01     NotReady    <none>   118s   v1.28.4
-node02     NotReady    <none>   118s   v1.28.4
+node01     NotReady    <none>   118s   v1.38.0
+node02     NotReady    <none>   118s   v1.38.0
 ```
 
 Next: [Deploy Pod Networking](./13-configure-pod-networking.md)</br>
