@@ -2,7 +2,7 @@
 
 ## Hardware Requirements
 
-This lab provisions 5 VMs on your workstation. That's a lot of compute resource!
+This lab provisions 5 VMs on your workstation. That's a lot of compute resource! The virtual machines run Ubuntu 24.04 LTS.
 
 * Apple Silicon System (M1/M2/M3 etc)
 * 8GB RAM (16GB recommended).<br/>Bear in mind that the unified memory architecture of Apple Silicon Macs means that the whole of the quoted memory is not available for software - some of it is used for the display, more if you have external displays. With less than 16GB, significantly smaller VMs will be deployed, which will not be sufficient to run the final step E2E tests.
@@ -14,6 +14,8 @@ You'll need to install the following first.
 
 * Multipass - https://multipass.run/install. Follow the instructions to install it and check it is working properly. You should be able to successfully create a test Ubuntu VM following their instructions. Delete the test VM when you're done.
 * JQ - https://github.com/stedolan/jq/wiki/Installation#macos
+
+This lab was last tested with Multipass 1.17.2 on macOS 26.4 (M3 Pro), though newer versions should be ok.
 
 Additionally
 
@@ -30,7 +32,7 @@ Clone this repo down to your Mac. Open your Mac's terminal application. All comm
 
 ## Virtual Machine Network
 
-Due to how the virtualization works, the networking for each VM requires two network adapters; one used by Multipass and one used by everything else. Kubernetes components may by default bind to the Multipass adapter, which is *not* what we want, therefore we have pre-set an environment variable `PRIMARY_IP` on all VMs which is the IP address that Kubernetes components should be using. In the coming labs you will see this environment variable being used to ensure Kubernetes components bind to the correct network interface.
+Each VM has a single network adapter, which is used both for Internet access and for communication between the VMs. We have pre-set an environment variable `PRIMARY_IP` on all VMs which is the IP address of this adapter, and is the address that Kubernetes components should be using. In the coming labs you will see this environment variable being used to ensure Kubernetes components bind to the correct IP address.
 
 `PRIMARY_IP` is defined as the IP address of the network interface on the node that is connected to the network having the default gateway, and is the interface that a node will use to talk to the other nodes.
 

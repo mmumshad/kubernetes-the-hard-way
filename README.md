@@ -32,7 +32,7 @@ The target audience for this tutorial is someone planning to support a productio
 
 Kubernetes The Hard Way guides you through bootstrapping a highly available Kubernetes cluster with end-to-end encryption between components and RBAC authentication.
 
-* [Ubuntu](https://ubuntu.com/) 24.04 LTS on VirtualBox
+* [Ubuntu](https://ubuntu.com/) 24.04 LTS, on both VirtualBox and Apple Silicon (Multipass)
 * [Kubernetes](https://github.com/kubernetes/kubernetes) Latest version
 * [Container Runtime](https://github.com/containerd/containerd) Latest version
 * [Calico Networking](https://docs.tigera.io/calico/latest/about/) v3.33.1

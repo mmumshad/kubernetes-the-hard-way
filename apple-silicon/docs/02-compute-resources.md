@@ -8,6 +8,12 @@ Because we cannot use VirtualBox and are instead using Multipass, [a script is p
     ./deploy-virtual-machines.sh
     ```
 
+    If any of the VMs already exist, you will be asked whether to delete and rebuild them all. To keep the existing VMs and only create any that are missing, run this instead
+
+    ```bash
+    ./deploy-virtual-machines.sh --no-recreate
+    ```
+
 2. Verify you can connect to all VMs:
 
     ```bash
@@ -35,7 +41,11 @@ When you have finished with your cluster and want to reclaim the resources, perf
     ./delete-virtual-machines.sh
     ````
 
-1. Clean stale DHCP leases. Multipass does not do this automatically and if you do not do it yourself you will eventually run out of IP addresses on the multipass VM network.
+1. Clean stale DHCP leases. Multipass does not do this automatically and if it is not done you will eventually run out of IP addresses on the multipass VM network.
+
+    The delete script shows you the leases left by your VMs and offers to remove them. Answer `y`, and enter your Mac password if asked. The previous file is saved as `/var/db/dhcpd_leases.bak`.
+
+    If you answered `n`, or the script could not remove them, do it by hand:
 
     1. Edit the following
 
