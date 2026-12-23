@@ -238,23 +238,59 @@ At `controlplane01` and `controlplane02` nodes, run the following, selecting opt
 
 [//]: # (sleep:10)
 
-After running the above commands on both controlplane nodes, run the following on `controlplane01`
+After running the above commands on both controlplane nodes, run the following checks on each of `controlplane01` and `controlplane02`.
 
-```bash
-kubectl get componentstatuses --kubeconfig admin.kubeconfig
-```
+Each control plane component reports its own health on an HTTPS endpoint. (You may see older guides use `kubectl get componentstatuses` for this. That API has been deprecated since v1.19, as it only works if the components are at fixed addresses on the same machine as the API server.)
 
-It will give you a deprecation warning here, but that's ok.
+1. The API server. This asks it to run all its readiness checks, which include its connection to etcd. Every line should end with `ok`.
 
-> Output
+    ```bash
+    kubectl get --raw='/readyz?verbose' --kubeconfig admin.kubeconfig
+    ```
 
-```
-Warning: v1 ComponentStatus is deprecated in v1.19+
-NAME                 STATUS    MESSAGE              ERROR
-controller-manager   Healthy   ok
-scheduler            Healthy   ok
-etcd-0               Healthy   {"health": "true"}
-```
+    > Output (truncated)
+
+    ```
+    [+]ping ok
+    [+]log ok
+    [+]etcd ok
+    [+]etcd-readiness ok
+    [+]informer-sync ok
+    ...
+    [+]shutdown ok
+    readyz check passed
+    ```
+
+1. The controller manager and scheduler, on their secure ports `10257` and `10259`. These health endpoints do not require authentication. The controller manager only listens on `127.0.0.1`, so this check must be run on each controlplane node. The `-k` tells `curl` not to verify the components' self-signed serving certificates.
+
+    ```bash
+    curl -sk https://127.0.0.1:10257/healthz; echo
+    curl -sk https://127.0.0.1:10259/healthz; echo
+    ```
+
+    > Output
+
+    ```
+    ok
+    ok
+    ```
+
+1. Each member of the etcd cluster. With `--cluster`, `etcdctl` checks every member, not just the one it connects to.
+
+    ```bash
+    sudo etcdctl endpoint health --cluster \
+      --endpoints=https://127.0.0.1:2379 \
+      --cacert=/etc/etcd/ca.crt \
+      --cert=/etc/etcd/etcd-server.crt \
+      --key=/etc/etcd/etcd-server.key
+    ```
+
+    > Output
+
+    ```
+    https://192.168.56.11:2379 is healthy: successfully committed proposal: took = 16.270539ms
+    https://192.168.56.12:2379 is healthy: successfully committed proposal: took = 26.950044ms
+    ```
 
 > Remember to run the above commands on each controller node: `controlplane01`, and `controlplane02`.
 
