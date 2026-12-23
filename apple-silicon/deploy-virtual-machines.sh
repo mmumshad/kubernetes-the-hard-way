@@ -76,8 +76,7 @@ do
     if multipass list --format json | jq -r '.list[].name' | grep $(cut -d ',' -f 1 <<< $node) > /dev/null
     then
         echo -e "${YELLOW}Deleting $node${NC}"
-        multipass delete $node
-        multipass purge
+        multipass delete --purge $node
     fi
 
     echo -e "${BLUE}Launching ${node}. CPU: ${cpus}, MEM: ${ram}${NC}"
