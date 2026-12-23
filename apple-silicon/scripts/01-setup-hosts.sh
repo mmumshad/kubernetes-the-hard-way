@@ -1,8 +1,16 @@
 #!/usr/bin/env bash
+# This can be run again on a VM that is already set up
 
-# Set hostfile entries
-sudo sed -i "/$(hostname)/d" /etc/hosts
+set -e
+
+# Set hostfile entries, replacing any that are already there
+for name in $(hostname) $(awk '{ print $2 }' /tmp/hostentries)
+do
+    sudo sed -i "/\\b${name}\\b/d" /etc/hosts
+done
 cat /tmp/hostentries | sudo tee -a /etc/hosts &> /dev/null
+
+sudo sed -i -E '/^(PRIMARY_IP|ARCH)=/d' /etc/environment
 
 # Export internal IP of primary NIC as an environment variable
 echo "PRIMARY_IP=$(ip route | grep default | awk '{ print $9 }')" | sudo tee -a /etc/environment > /dev/null
@@ -21,9 +29,9 @@ sudo systemctl restart ssh
 
 if [ "$(hostname)" = "controlplane01" ]
 then
-    sh -c 'sudo apt update' &> /dev/null
-    sh -c 'sudo apt-get install -y sshpass' &> /dev/null
- fi
+    # Only used by the generated quick-steps scripts, so carry on without it
+    { sudo apt-get update && sudo apt-get install -y sshpass; } &> /dev/null || echo "Warning: could not install sshpass"
+fi
 
 # Set password for ubuntu user (it's something random by default)
 echo 'ubuntu:ubuntu' | sudo chpasswd

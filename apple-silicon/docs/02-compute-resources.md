@@ -8,6 +8,12 @@ Because we cannot use VirtualBox and are instead using Multipass, [a script is p
     ./deploy-virtual-machines.sh
     ```
 
+    If any of the VMs already exist, you will be asked whether to delete and rebuild them all. To keep the existing VMs and only create any that are missing, run this instead
+
+    ```bash
+    ./deploy-virtual-machines.sh --no-recreate
+    ```
+
 2. Verify you can connect to all VMs:
 
     ```bash
