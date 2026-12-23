@@ -46,8 +46,8 @@ cat <<EOF > $specs
 controlplane01,2,${CPMEM},10G
 controlplane02,2,${CPMEM},5G
 loadbalancer,1,512M,5G
-node01,2,${WNMEM},5G
-node02,2,${WNMEM},5G
+node01,2,${WNMEM},10G
+node02,2,${WNMEM},10G
 EOF
 
 echo -e "${GREEN}System OK!${NC}"
@@ -81,7 +81,7 @@ do
     fi
 
     echo -e "${BLUE}Launching ${node}. CPU: ${cpus}, MEM: ${ram}${NC}"
-    multipass launch --disk $disk --memory $ram --cpus $cpus --name $node jammy
+    multipass launch --disk $disk --memory $ram --cpus $cpus --name $node 24.04
     echo -e "${GREEN}$node booted!${NC}"
 done
 
@@ -104,7 +104,7 @@ do
     multipass transfer $hostentries $node:/tmp/
     multipass transfer $SCRIPT_DIR/01-setup-hosts.sh $node:/tmp/
     multipass transfer $SCRIPT_DIR/cert_verify.sh $node:/home/ubuntu/
-    multipass exec $node -- /tmp/01-setup-hosts.sh
+    multipass exec $node -- bash /tmp/01-setup-hosts.sh
 done
 
 multipass transfer $TOOLS_DIR/approve-csr.sh controlplane01:/home/ubuntu/
