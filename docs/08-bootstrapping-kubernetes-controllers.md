@@ -65,14 +65,14 @@ The instance internal IP address will be used to advertise the API Server to mem
 Retrieve these internal IP addresses:
 
 ```bash
-LOADBALANCER=$(dig +short loadbalancer)
+LOADBALANCER=$(getent ahostsv4 loadbalancer | awk 'NR==1{print $1}')
 ```
 
 IP addresses of the two controlplane nodes, where the etcd servers are.
 
 ```bash
-CONTROL01=$(dig +short controlplane01)
-CONTROL02=$(dig +short controlplane02)
+CONTROL01=$(getent ahostsv4 controlplane01 | awk 'NR==1{print $1}')
+CONTROL02=$(getent ahostsv4 controlplane02 | awk 'NR==1{print $1}')
 ```
 
 CIDR ranges used *within* the cluster
@@ -315,9 +315,9 @@ sudo apt-get update && sudo apt-get install -y haproxy
 Read IP addresses of controlplane nodes and this host to shell variables
 
 ```bash
-CONTROL01=$(dig +short controlplane01)
-CONTROL02=$(dig +short controlplane02)
-LOADBALANCER=$(dig +short loadbalancer)
+CONTROL01=$(getent ahostsv4 controlplane01 | awk 'NR==1{print $1}')
+CONTROL02=$(getent ahostsv4 controlplane02 | awk 'NR==1{print $1}')
+LOADBALANCER=$(getent ahostsv4 loadbalancer | awk 'NR==1{print $1}')
 ```
 
 Create HAProxy configuration to listen on API server port on this host and distribute requests evenly to the two controlplane nodes.

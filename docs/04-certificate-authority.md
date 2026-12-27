@@ -19,10 +19,12 @@ Query IPs of hosts we will insert as certificate subject alternative names (SANs
 Set up environment variables. Run the following:
 
 ```bash
-CONTROL01=$(dig +short controlplane01)
-CONTROL02=$(dig +short controlplane02)
-LOADBALANCER=$(dig +short loadbalancer)
+CONTROL01=$(getent ahostsv4 controlplane01 | awk 'NR==1{print $1}')
+CONTROL02=$(getent ahostsv4 controlplane02 | awk 'NR==1{print $1}')
+LOADBALANCER=$(getent ahostsv4 loadbalancer | awk 'NR==1{print $1}')
 ```
+
+`getent` resolves names the same way the operating system does, so it reads `/etc/hosts` directly. `ahostsv4` asks for IPv4 addresses only. It prints one line for each socket type, all with the same address, so `NR==1` tells `awk` to use only the first line.
 
 Compute cluster internal API server service address, which is always `.1` in the service CIDR range. This is also required as a SAN in the API server certificate. Run the following:
 

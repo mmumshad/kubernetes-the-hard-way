@@ -72,8 +72,8 @@ The instance internal IP address will be used to serve client requests and commu
 Retrieve the internal IP address of the controlplane(etcd) nodes, and also that of controlplane01 and controlplane02 for the etcd cluster member list
 
 ```bash
-CONTROL01=$(dig +short controlplane01)
-CONTROL02=$(dig +short controlplane02)
+CONTROL01=$(getent ahostsv4 controlplane01 | awk 'NR==1{print $1}')
+CONTROL02=$(getent ahostsv4 controlplane02 | awk 'NR==1{print $1}')
 ```
 
 Each etcd member must have a unique name within an etcd cluster. Set the etcd name to match the hostname of the current compute instance:
