@@ -3,12 +3,18 @@
 
 set -e
 
-# Set hostfile entries, replacing any that are already there
-for name in $(hostname) $(awk '{ print $2 }' /tmp/hostentries)
+# Set hostfile entries, replacing any that are already there.
+# Multipass has cloud-init recreate /etc/hosts from the template each time the VM boots, so change both.
+# The template's 127.0.1.1 entry is for this VM's own name, which must resolve to its real address.
+for file in /etc/hosts /etc/cloud/templates/hosts.debian.tmpl
 do
-    sudo sed -i "/\\b${name}\\b/d" /etc/hosts
+    sudo sed -i '/^127\.0\.1\.1[[:space:]]/d' "$file"
+    for name in $(hostname) $(awk '{ print $2 }' /tmp/hostentries)
+    do
+        sudo sed -i "/\\b${name}\\b/d" "$file"
+    done
+    sudo tee -a "$file" < /tmp/hostentries > /dev/null
 done
-cat /tmp/hostentries | sudo tee -a /etc/hosts &> /dev/null
 
 sudo sed -i -E '/^(PRIMARY_IP|ARCH)=/d' /etc/environment
 
