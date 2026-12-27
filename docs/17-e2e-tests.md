@@ -112,29 +112,34 @@ grep -a -A1 -E '^• \[(FAILED|PANICKED|TIMEDOUT)\]' e2e.log
 
 ## Test results
 
-These are our results from December 2026, for you to compare with yours. Both runs were on Apple Silicon. We have not yet run these tests on the VirtualBox build with these versions.
+These are our results from December 2026, for you to compare with yours. Both runs used the skips above, on newly built clusters.
 
-| Run | containerd | Tests run | Passed | Failed | Time |
-|-----|------------|-----------|--------|--------|------|
-| With the skips above | 2.3.9 | 430 | 430 | 0 | 1 hour 6 minutes |
-| No skips | 2.2.1 (Ubuntu package) | 438 of 467 | 398 | 40 | Stopped after 2 hours |
+| Build | Tests run | Passed | Failed | Time |
+|-------|-----------|--------|--------|------|
+| Apple Silicon | 430 | 430 | 0 | 1 hour 6 minutes |
+| VirtualBox | 430 | 430 | 0 | 1 hour 13 minutes |
 
-Of the 40 failures without skips, 37 were the tests that we now skip. The other 3 were tests of secrets in environment variables, which failed because of the older `containerd`. They pass with the version that we install in [lab 9](./09-install-cri-workers.md). The 29 tests that must run one at a time had not started when we stopped that run.
+These are the computers we used:
 
-The computer was a Mac with an M3 Pro CPU (6 performance and 6 efficiency cores) and 36GB RAM, running macOS 26.4.1 and Multipass 1.17.2. These are the virtual machines, as created by the deploy script:
+| Build | CPU | RAM | Software |
+|-------|-----|-----|----------|
+| Apple Silicon | M3 Pro (6 performance and 6 efficiency cores) | 36GB | macOS 26.4.1, Multipass 1.17.2 |
+| VirtualBox | Intel Core i7-7800X desktop processor (6 cores, 12 threads) | 32GB | Windows 10, VirtualBox 7.2.22, Vagrant 2.4.9 |
 
-| VM | CPUs | RAM | Disk |
-|----|------|-----|------|
-| `controlplane01` | 2 | 2GB | 10GB |
-| `controlplane02` | 2 | 2GB | 5GB |
-| `loadbalancer` | 1 | 512MB | 5GB |
-| `node01`, `node02` | 2 | 2GB | 10GB |
+These are the virtual machines, as created by the deploy script on Apple Silicon, and by the `Vagrantfile` with its default settings on VirtualBox:
 
-As `controlplane01` has 2 CPUs, 2 tests ran in parallel. At least 900MB of its RAM was available each time we checked during the run with skips.
+| VM | Apple Silicon | VirtualBox |
+|----|---------------|------------|
+| `controlplane01` | 2 CPUs, 2GB RAM, 10GB disk | 2 CPUs, 2GB RAM, 31GB disk |
+| `controlplane02` | 2 CPUs, 2GB RAM, 5GB disk | 1 CPU, 2GB RAM, 31GB disk |
+| `loadbalancer` | 1 CPU, 512MB RAM, 5GB disk | 1 CPU, 512MB RAM, 31GB disk |
+| `node01`, `node02` | 2 CPUs, 2GB RAM, 10GB disk | 1 CPU, 2GB RAM, 31GB disk |
+
+As `controlplane01` has 2 CPUs, 2 tests ran in parallel on both builds. Each time we checked during the runs, at least 900MB of its RAM was available on Apple Silicon, and at least 775MB on VirtualBox.
 
 | Software | Version |
 |----------|---------|
-| Ubuntu | 24.04.5 LTS (kernel 6.8.0-155) |
+| Ubuntu | Apple Silicon: 24.04.5 LTS (kernel 6.8.0-155)<br>VirtualBox: 24.04.3 LTS (kernel 6.8.0-86) |
 | Kubernetes and test package | v1.38.0 |
 | etcd | 3.7.3 |
 | containerd | 2.3.9 |
