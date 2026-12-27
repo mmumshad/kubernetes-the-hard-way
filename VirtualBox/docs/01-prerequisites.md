@@ -62,6 +62,10 @@ To change this, edit the [Vagrantfile](../../vagrant/Vagrantfile) in your cloned
 
 Note that you do not need to edit any of the other scripts to make the above change. It is all managed by shell variable computations based on the assigned VM  IP  addresses and the values in the hosts file (also computed).
 
+Each VM has two network adapters. The first is a NAT adapter for Internet access, which has the same IP address on every VM, so the VMs cannot use it to reach each other. The second is on the network above, and is the one that Kubernetes components should be using.
+
+We have pre-set an environment variable `PRIMARY_IP` on all VMs, which is the IP address of the second adapter. You do not need to set it yourself. In the coming labs you will see this environment variable being used to ensure Kubernetes components bind to the correct IP address.
+
 It is *recommended* that you leave the pod and service networks with the following defaults. If you change them then you will also need to edit the CoreDNS manifest, and the Calico settings in [Provisioning Pod Network](../../docs/13-configure-pod-networking.md) to accommodate your change.
 
 #### Pod Network
