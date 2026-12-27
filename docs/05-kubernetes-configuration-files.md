@@ -17,7 +17,7 @@ Each kubeconfig requires a Kubernetes API Server to connect to. To support high 
 [//]: # (host:controlplane01)
 
 ```bash
-LOADBALANCER=$(dig +short loadbalancer)
+LOADBALANCER=$(getent ahostsv4 loadbalancer | awk 'NR==1{print $1}')
 ```
 
 ### The kube-proxy Kubernetes Configuration File

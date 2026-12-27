@@ -9,11 +9,11 @@ NC='\033[0m'
 
 # IP addresses
 PRIMARY_IP=$(ip addr show enp0s8 | grep "inet " | awk '{print $2}' | cut -d / -f 1)
-CONTROL01=$(dig +short controlplane01)
-CONTROL02=$(dig +short controlplane02)
-NODE01=$(dig +short node01)
-NODE02=$(dig +short node02)
-LOADBALANCER=$(dig +short loadbalancer)
+CONTROL01=$(getent ahostsv4 controlplane01 | awk 'NR==1{print $1}')
+CONTROL02=$(getent ahostsv4 controlplane02 | awk 'NR==1{print $1}')
+NODE01=$(getent ahostsv4 node01 | awk 'NR==1{print $1}')
+NODE02=$(getent ahostsv4 node02 | awk 'NR==1{print $1}')
+LOADBALANCER=$(getent ahostsv4 loadbalancer | awk 'NR==1{print $1}')
 LOCALHOST="127.0.0.1"
 
 # All Cert Location
