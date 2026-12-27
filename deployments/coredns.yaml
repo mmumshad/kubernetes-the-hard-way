@@ -113,7 +113,7 @@ spec:
              topologyKey: kubernetes.io/hostname
       containers:
       - name: coredns
-        image: coredns/coredns:1.9.4
+        image: registry.k8s.io/coredns/coredns:v1.15.0
         imagePullPolicy: IfNotPresent
         resources:
           limits:

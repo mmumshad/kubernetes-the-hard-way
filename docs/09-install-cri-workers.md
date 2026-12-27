@@ -8,7 +8,7 @@ Reference: https://github.com/containerd/containerd/blob/main/docs/getting-start
 
 The commands in this lab must be run on each worker instance: `node01`, and `node02`. Login to each controller instance using SSH Terminal.
 
-Here we will install the container runtime `containerd` from the Ubuntu distribution, and kubectl plus the CNI tools from the Kubernetes distribution. Kubectl is required on `node02` to initialize kubeconfig files for the worker-node auto registration.
+Here we will install the container runtime `containerd` from its official release, `runc` from the Ubuntu distribution, and kubectl plus the CNI tools from the Kubernetes distribution. Kubectl is required on `node02` to initialize kubeconfig files for the worker-node auto registration.
 
 [//]: # (host:node01-node02)
 
@@ -67,10 +67,36 @@ You can perform this step with [tmux](01-prerequisites.md#running-commands-in-pa
     echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/${KUBE_LATEST}/deb/ /" | sudo tee /etc/apt/sources.list.d/kubernetes.list
     ```
 
-1. Install the container runtime and CNI components
+1. Install `runc` and the CNI components
     ```bash
     sudo apt update
-    sudo apt-get install -y containerd kubernetes-cni kubectl ipvsadm ipset
+    sudo apt-get install -y runc kubernetes-cni kubectl ipvsadm ipset
+    ```
+
+1. Download and install `containerd`
+
+    We do not use the `containerd` package from Ubuntu 24.04, as its version (2.2.1) is too old for current versions of Kubernetes. With it, containers cannot be created if they have an environment variable set from a secret that contains [binary data](https://github.com/kubernetes/kubernetes/issues/139132). Here we use the 2.3 release, which has [long term support](https://github.com/containerd/containerd/blob/main/RELEASES.md).
+
+    ```bash
+    CONTAINERD_VERSION=2.3.9
+    CONTAINERD_PACKAGE=containerd-${CONTAINERD_VERSION}-linux-${ARCH}.tar.gz
+
+    wget -q --show-progress --https-only --timestamping \
+      "https://github.com/containerd/containerd/releases/download/v${CONTAINERD_VERSION}/${CONTAINERD_PACKAGE}" \
+      "https://github.com/containerd/containerd/releases/download/v${CONTAINERD_VERSION}/${CONTAINERD_PACKAGE}.sha256sum" \
+      "https://raw.githubusercontent.com/containerd/containerd/v${CONTAINERD_VERSION}/containerd.service"
+
+    sha256sum --check ${CONTAINERD_PACKAGE}.sha256sum
+    ```
+
+    The last command should report `OK`. Now install it, along with its `systemd` unit file.
+
+    ```bash
+    {
+        sudo tar -xzf ${CONTAINERD_PACKAGE} -C /usr/local
+        sudo mv containerd.service /etc/systemd/system/
+        rm ${CONTAINERD_PACKAGE} ${CONTAINERD_PACKAGE}.sha256sum
+    }
     ```
 
 1.  Configure the container runtime to use systemd Cgroups. This part is the bit many students miss, and if not done results in a controlplane that comes up, then all the pods start crashlooping. `kubectl` will also fail with an error like `The connection to the server x.x.x.x:6443 was refused - did you specify the right host or port?`
@@ -84,10 +110,14 @@ You can perform this step with [tmux](01-prerequisites.md#running-commands-in-pa
         }
         ```
 
-    1.  Restart containerd
+    1.  Start containerd
 
         ```bash
-        sudo systemctl restart containerd
+        {
+            sudo systemctl daemon-reload
+            sudo systemctl enable containerd
+            sudo systemctl start containerd
+        }
         ```
 
 

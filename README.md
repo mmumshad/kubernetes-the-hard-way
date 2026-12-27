@@ -34,10 +34,10 @@ Kubernetes The Hard Way guides you through bootstrapping a highly available Kube
 
 * [Ubuntu](https://ubuntu.com/) 24.04 LTS, on both VirtualBox and Apple Silicon (Multipass)
 * [Kubernetes](https://github.com/kubernetes/kubernetes) Latest version
-* [Container Runtime](https://github.com/containerd/containerd) Latest version
+* [Container Runtime](https://github.com/containerd/containerd) 2.3 (long term support)
 * [Calico Networking](https://docs.tigera.io/calico/latest/about/) v3.33.1
 * [etcd](https://github.com/etcd-io/etcd) The version recommended by the Kubernetes release
-* [CoreDNS](https://github.com/coredns/coredns) v1.9.4
+* [CoreDNS](https://github.com/coredns/coredns) v1.15.0
 
 ### Node configuration
 
