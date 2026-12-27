@@ -82,6 +82,14 @@ Each etcd member must have a unique name within an etcd cluster. Set the etcd na
 ETCD_NAME=$(hostname -s)
 ```
 
+The IP address of the current compute instance is in the environment variable `PRIMARY_IP`, which was set for you when the VMs were created. Check that it is correct:
+
+```bash
+echo $PRIMARY_IP
+```
+
+This should be the IP address of the controlplane node you are on. If it is empty, log out of the VM and log in again.
+
 Create the `etcd.service` systemd unit file:
 
 ```bash

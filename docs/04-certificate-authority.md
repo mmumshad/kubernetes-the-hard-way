@@ -29,7 +29,7 @@ LOADBALANCER=$(getent ahostsv4 loadbalancer | awk 'NR==1{print $1}')
 Compute cluster internal API server service address, which is always `.1` in the service CIDR range. This is also required as a SAN in the API server certificate. Run the following:
 
 ```bash
-SERVICE_CIDR=10.96.0.0/24
+SERVICE_CIDR=10.96.0.0/16
 API_SERVICE=$(echo $SERVICE_CIDR | awk 'BEGIN {FS="."} ; { printf("%s.%s.%s.1", $1, $2, $3) }')
 ```
 
@@ -49,7 +49,7 @@ The output should look like this with one IP address per line. If you changed an
 192.168.56.11
 192.168.56.12
 192.168.56.30
-10.96.0.0/24
+10.96.0.0/16
 10.96.0.1
 ```
 
